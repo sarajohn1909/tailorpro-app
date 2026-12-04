@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>TailorPro — Multi-User Tailor Management System</title>
+<title>TailorPro — Tailor & Order Management</title>
 <style>
   :root {
     --bg: #f4f6fa;
@@ -59,10 +59,10 @@
   }
 
   .app-wrap {
-    max-width: 980px;
+    max-width: 1020px;
     margin: 0 auto;
     padding: 14px;
-    padding-bottom: 48px;
+    padding-bottom: 52px;
   }
 
   .topbar {
@@ -86,9 +86,9 @@
   }
 
   .brand-logo {
-    width: 42px;
-    height: 42px;
-    border-radius: 11px;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
     background: var(--primary);
     color: #ffffff;
     display: flex;
@@ -98,6 +98,15 @@
     font-size: 16px;
     letter-spacing: 0.5px;
     flex-shrink: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .brand-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   .brand-title {
@@ -160,6 +169,12 @@
     color: #ffffff;
   }
 
+  .btn-warning {
+    background: var(--warning);
+    border-color: var(--warning);
+    color: #ffffff;
+  }
+
   .btn-danger {
     background: var(--danger);
     border-color: var(--danger);
@@ -186,14 +201,15 @@
     font-size: 15px;
     font-weight: 700;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
 
   .login-container {
-    max-width: 440px;
-    margin: 20px auto;
+    max-width: 420px;
+    margin: 28px auto;
   }
 
   .form-group {
@@ -382,17 +398,33 @@
     border: 2px solid #111827;
     border-radius: 12px;
     padding: 18px;
-    max-width: 520px;
+    max-width: 540px;
     margin: 0 auto;
   }
 
   .slip-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
+    gap: 10px;
     border-bottom: 2px dashed #374151;
-    padding-bottom: 10px;
+    padding-bottom: 12px;
     margin-bottom: 12px;
+  }
+
+  .slip-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .slip-logo-img {
+    width: 44px;
+    height: 44px;
+    border-radius: 9px;
+    object-fit: cover;
+    border: 1px solid #d1d5db;
+    flex-shrink: 0;
   }
 
   .slip-shop {
@@ -415,21 +447,55 @@
     margin-bottom: 12px;
   }
 
+  @media (max-width: 480px) {
+    .slip-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
   .slip-box {
     background: #f9fafb;
     border: 1px solid #e5e7eb;
     border-radius: 8px;
     padding: 8px 10px;
+    word-break: break-word;
+  }
+
+  .slip-ref-img {
+    max-width: 140px;
+    max-height: 140px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    margin-top: 6px;
+    display: block;
+    object-fit: cover;
   }
 
   .slip-total-bar {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
+    gap: 8px;
     font-weight: 800;
     font-size: 14px;
     padding-top: 10px;
     border-top: 2px solid #111827;
     color: #111827;
+  }
+
+  .preview-thumb-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .preview-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--border);
   }
 
   .hidden {
@@ -445,6 +511,7 @@
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
+    align-items: center;
   }
 </style>
 </head>
@@ -454,18 +521,17 @@
     <div class="brand-box">
       <div class="brand-logo" id="headerLogo">TP</div>
       <div>
-        <h1 class="brand-title" id="headerTitle">TailorPro Cloud</h1>
-        <div class="brand-sub" id="headerSub">Multi-User Tailor & Order System</div>
+        <h1 class="brand-title" id="headerTitle">TailorPro</h1>
+        <div class="brand-sub" id="headerSub">Tailor & Order Management</div>
       </div>
     </div>
     <div class="top-actions">
-      <span class="badge badge-active" id="cloudStatusBadge">Cloud Ready</span>
       <button class="btn btn-sm" id="themeToggleBtn" type="button">Dark Mode</button>
       <button class="btn btn-sm btn-danger hidden" id="logoutBtn" type="button">Logout</button>
     </div>
   </div>
 
-  <!-- LOGIN VIEW -->
+  <!-- LOGIN VIEW (Clean — no technical URL fields) -->
   <div id="loginView" class="login-container">
     <div class="card">
       <h2 class="card-title">Account Login</h2>
@@ -473,40 +539,215 @@
       <form id="loginForm">
         <div class="form-group">
           <label for="loginUsername">Username</label>
-          <input type="text" id="loginUsername" placeholder="e.g. admin or tailor1" required autocomplete="username" />
+          <input type="text" id="loginUsername" placeholder="Enter your username" required autocomplete="username" />
         </div>
         <div class="form-group">
           <label for="loginPassword">Password</label>
-          <input type="password" id="loginPassword" placeholder="Enter password" required autocomplete="current-password" />
+          <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password" />
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;" id="loginSubmitBtn">Login</button>
       </form>
-      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
-      <div class="form-group" style="margin-bottom:0;">
-        <label for="scriptUrlInput">Google Apps Script Web App URL</label>
-        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-        <div class="row-actions" style="margin-top:8px;">
-          <button type="button" class="btn btn-sm" id="saveScriptUrlBtn">Save Cloud URL</button>
-          <button type="button" class="btn btn-sm" id="pingCloudBtn">Test Connection</button>
-        </div>
-        <div id="cloudPingMsg" class="muted" style="margin-top:6px;"></div>
-      </div>
     </div>
   </div>
 
   <!-- MAIN APP VIEW -->
   <div id="mainAppView" class="hidden">
-    <div id="trialBanner" class="alert hidden"></div>
+    <div id="trialLockAlert" class="alert alert-danger hidden"></div>
 
+    <!-- Navigation Tabs:
+         Tailor sees: New Order, Order Slip, History, Settings
+         Admin sees: New Order, Order Slip, History, Settings, Admin Panel, Cloud Settings -->
     <div class="tabs">
-      <button class="tab-btn active" data-tab="ordersTab" id="tabBtnOrders">Orders & Slips</button>
-      <button class="tab-btn" data-tab="newOrderTab" id="tabBtnNewOrder">New Order</button>
+      <button class="tab-btn active" data-tab="newOrderTab" id="tabBtnNewOrder">New Order</button>
+      <button class="tab-btn" data-tab="slipTab" id="tabBtnSlip">Order Slip</button>
+      <button class="tab-btn" data-tab="historyTab" id="tabBtnHistory">History</button>
+      <button class="tab-btn" data-tab="settingsTab" id="tabBtnSettings">Settings</button>
       <button class="tab-btn hidden" data-tab="adminTab" id="tabBtnAdmin">Admin Panel (Users & Trial)</button>
-      <button class="tab-btn" data-tab="settingsTab" id="tabBtnSettings">Shop & Cloud Settings</button>
+      <button class="tab-btn hidden" data-tab="cloudTab" id="tabBtnCloud">Cloud Settings</button>
     </div>
 
-    <!-- ORDERS & SLIPS TAB -->
-    <div id="ordersTab" class="tab-panel">
+    <!-- 1. NEW / EDIT ORDER TAB -->
+    <div id="newOrderTab" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span id="orderFormHeading">Create New Order</span>
+          <button type="button" class="btn btn-sm hidden" id="cancelEditBtn">Cancel Edit</button>
+        </div>
+        <div id="orderFormAlert" class="alert hidden"></div>
+        <form id="newOrderForm">
+          <input type="hidden" id="editingOrderId" value="" />
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="custName">Customer Name *</label>
+              <input type="text" id="custName" required placeholder="e.g. Kamran Ahmed" />
+            </div>
+            <div class="form-group">
+              <label for="custPhone">Customer Phone</label>
+              <input type="text" id="custPhone" placeholder="03xx-xxxxxxx" />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="outfitType">Outfit Type</label>
+              <select id="outfitType">
+                <option value="Shalwar Kameez">Shalwar Kameez</option>
+                <option value="Kurta Pajama">Kurta Pajama</option>
+                <option value="Waistcoat">Waistcoat</option>
+                <option value="Suit / Coat">Suit / Coat</option>
+                <option value="__CUSTOM__">+ Custom (Apni Marzi Ka Likhein)</option>
+              </select>
+              <input type="text" id="customOutfitInput" class="hidden" placeholder="Apni marzi ka outfit likhein..." style="margin-top:8px;" />
+            </div>
+            <div class="form-group">
+              <label for="stitchType">Stitch Type</label>
+              <select id="stitchType">
+                <option value="Sada (Plain)">Sada (Plain)</option>
+                <option value="Design / Fancy">Design / Fancy</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="buttonType">Buttons</label>
+              <select id="buttonType">
+                <option value="Customer Khud">Customer Khud</option>
+                <option value="Darzi Lagwayega">Darzi Lagwayega</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="stitchRate">Stitch / Base Rate *</label>
+              <input type="number" id="stitchRate" placeholder="Enter amount" min="0" required />
+            </div>
+            <div class="form-group">
+              <label for="buttonCharge">Button Charges</label>
+              <input type="number" id="buttonCharge" placeholder="0" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="advanceAmount">Advance Payment</label>
+              <input type="number" id="advanceAmount" placeholder="0" min="0" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="fullPaidSelect">Payment Mode</label>
+              <select id="fullPaidSelect">
+                <option value="NO">Advance / Balance</option>
+                <option value="YES">Full Payment Paid</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="orderStatus">Order Status</label>
+              <select id="orderStatus">
+                <option value="Cutting">Cutting</option>
+                <option value="Stitching">Stitching</option>
+                <option value="Ready">Ready</option>
+                <option value="Delivered">Delivered</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="orderDate">Order Date (Jis Date Ko Order Diya)</label>
+              <input type="date" id="orderDate" />
+            </div>
+            <div class="form-group">
+              <label for="deliveryDate">Delivery Date</label>
+              <input type="date" id="deliveryDate" />
+            </div>
+          </div>
+
+          <!-- Optional Model / Design Reference Image -->
+          <div class="form-group">
+            <label for="designImageInput">Model / Design Picture (Optional)</label>
+            <input type="file" id="designImageInput" accept="image/*" />
+            <div id="designImagePreviewWrap" class="preview-thumb-wrap hidden">
+              <img id="designImagePreview" class="preview-thumb" alt="Design Preview" />
+              <button type="button" class="btn btn-sm btn-danger" id="removeDesignImageBtn">Remove Picture</button>
+            </div>
+          </div>
+
+          <div class="card" style="background:var(--surface-2);box-shadow:none;margin-top:6px;">
+            <div class="card-title" style="font-size:14px;">Measurements (Naap)</div>
+            <div class="grid-3">
+              <div class="form-group"><label>Length (Lambai)</label><input type="text" id="mLength" placeholder="e.g. 40" /></div>
+              <div class="form-group"><label>Chest (Chaati)</label><input type="text" id="mChest" placeholder="e.g. 22" /></div>
+              <div class="form-group"><label>Waist (Kamar)</label><input type="text" id="mWaist" placeholder="e.g. 21" /></div>
+              <div class="form-group"><label>Shoulder (Teera)</label><input type="text" id="mShoulder" placeholder="e.g. 18.5" /></div>
+              <div class="form-group"><label>Sleeve (Aasteen)</label><input type="text" id="mSleeve" placeholder="e.g. 24.5" /></div>
+              <div class="form-group"><label>Collar / Ban</label><input type="text" id="mCollar" placeholder="e.g. 15.5" /></div>
+              <div class="form-group"><label>Shalwar Length</label><input type="text" id="mShalwar" placeholder="e.g. 38" /></div>
+              <div class="form-group"><label>Paincha</label><input type="text" id="mPaincha" placeholder="e.g. 8" /></div>
+              <div class="form-group"><label>Notes</label><input type="text" id="mNotes" placeholder="Pocket, cuff style..." /></div>
+            </div>
+          </div>
+
+          <div class="alert alert-info" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <span><strong>Calculated Total:</strong> <span id="calcTotalPreview">0</span></span>
+            <span><strong>Balance Due:</strong> <span id="calcBalancePreview">0</span></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="saveOrderBtn">Save Order & Generate Slip</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 2. ORDER SLIP (PARCHI) TAB -->
+    <div id="slipTab" class="tab-panel hidden">
+      <div class="card" id="slipCard">
+        <div class="card-title">
+          <span>Order Slip (Parchi)</span>
+          <div class="row-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="downloadSlipPngBtn">Download Picture</button>
+            <button type="button" class="btn btn-sm btn-success" id="downloadSlipPdfBtn">Download PDF</button>
+          </div>
+        </div>
+        <div class="slip-sheet" id="slipPreviewBox">
+          <div class="slip-header">
+            <div class="slip-brand">
+              <img id="slipLogoImg" class="slip-logo-img hidden" alt="Shop Logo" />
+              <div>
+                <h3 class="slip-shop" id="slipShopName">TailorPro Shop</h3>
+                <div class="slip-meta" id="slipShopPhone">Contact: -</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800;font-size:13px;" id="slipOrderId">ORD-000</div>
+              <div class="slip-meta" id="slipOrderDate">Order Date: -</div>
+              <div class="slip-meta" id="slipDeliveryDate">Delivery: -</div>
+            </div>
+          </div>
+          <div class="slip-grid">
+            <div class="slip-box"><strong>Customer:</strong> <span id="slipCustomer">-</span></div>
+            <div class="slip-box"><strong>Phone:</strong> <span id="slipPhone">-</span></div>
+            <div class="slip-box"><strong>Outfit:</strong> <span id="slipOutfit">-</span></div>
+            <div class="slip-box"><strong>Stitch / Buttons:</strong> <span id="slipStitchBtn">-</span></div>
+            <div class="slip-box"><strong>Status:</strong> <span id="slipStatus">-</span></div>
+            <div class="slip-box"><strong>Payment:</strong> <span id="slipPaymentMode">-</span></div>
+          </div>
+          <div class="slip-box" style="margin-bottom:12px;">
+            <strong>Measurements (Naap):</strong>
+            <div id="slipMeasurements" class="slip-meta" style="margin-top:4px;line-height:1.55;">-</div>
+          </div>
+          <div id="slipDesignBox" class="slip-box hidden" style="margin-bottom:12px;">
+            <strong>Model / Design Picture:</strong>
+            <img id="slipDesignImg" class="slip-ref-img" alt="Model Design" />
+          </div>
+          <div class="slip-total-bar">
+            <span>Total: <span id="slipTotal">0</span></span>
+            <span>Advance: <span id="slipAdvance">0</span></span>
+            <span>Balance: <span id="slipBalance">0</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. HISTORY TAB -->
+    <div id="historyTab" class="tab-panel hidden">
       <div class="stats-grid">
         <div class="stat-box">
           <div class="stat-label">Total Orders</div>
@@ -528,10 +769,10 @@
 
       <div class="card">
         <div class="card-title">
-          <span>Customer Orders</span>
-          <div class="row-actions">
-            <input type="text" id="orderSearchInput" placeholder="Search customer or phone..." style="width:210px;padding:7px 10px;font-size:12px;" />
-            <button type="button" class="btn btn-sm" id="refreshOrdersBtn">Sync Cloud</button>
+          <span>Customer Orders History</span>
+          <div class="row-actions" style="flex:1;justify-content:flex-end;">
+            <input type="search" id="orderSearchInput" placeholder="Search by customer name, phone, or Order ID..." style="max-width:290px;padding:8px 12px;font-size:13px;" />
+            <button type="button" class="btn btn-sm" id="refreshOrdersBtn">Refresh</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -542,168 +783,50 @@
                 <th>Customer</th>
                 <th>Phone</th>
                 <th>Outfit / Stitch</th>
+                <th>Order Date</th>
+                <th>Delivery</th>
                 <th>Total</th>
                 <th>Balance</th>
                 <th>Status</th>
-                <th>Delivery</th>
-                <th>Slip</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody id="ordersTableBody">
-              <tr><td colspan="9" class="muted">No orders loaded yet.</td></tr>
+              <tr><td colspan="10" class="muted">No orders loaded yet.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
-
-      <!-- SLIP PREVIEW & DOWNLOAD -->
-      <div class="card" id="slipCard">
-        <div class="card-title">
-          <span>Order Slip (Parchi)</span>
-          <div class="row-actions">
-            <button type="button" class="btn btn-sm btn-primary" id="downloadSlipPngBtn">Download Picture</button>
-            <button type="button" class="btn btn-sm btn-success" id="downloadSlipPdfBtn">Download PDF</button>
-          </div>
-        </div>
-        <div class="slip-sheet" id="slipPreviewBox">
-          <div class="slip-header">
-            <div>
-              <h3 class="slip-shop" id="slipShopName">TailorPro Shop</h3>
-              <div class="slip-meta" id="slipShopPhone">Contact: -</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-weight:800;font-size:13px;" id="slipOrderId">ORD-000</div>
-              <div class="slip-meta" id="slipDate">Date: -</div>
-            </div>
-          </div>
-          <div class="slip-grid">
-            <div class="slip-box"><strong>Customer:</strong> <span id="slipCustomer">-</span></div>
-            <div class="slip-box"><strong>Phone:</strong> <span id="slipPhone">-</span></div>
-            <div class="slip-box"><strong>Outfit:</strong> <span id="slipOutfit">-</span></div>
-            <div class="slip-box"><strong>Stitch / Buttons:</strong> <span id="slipStitchBtn">-</span></div>
-            <div class="slip-box"><strong>Status:</strong> <span id="slipStatus">-</span></div>
-            <div class="slip-box"><strong>Delivery:</strong> <span id="slipDelivery">-</span></div>
-          </div>
-          <div class="slip-box" style="margin-bottom:12px;">
-            <strong>Measurements:</strong>
-            <div id="slipMeasurements" class="slip-meta" style="margin-top:4px;">-</div>
-          </div>
-          <div class="slip-total-bar">
-            <span>Total: <span id="slipTotal">0</span></span>
-            <span>Advance: <span id="slipAdvance">0</span></span>
-            <span>Balance: <span id="slipBalance">0</span></span>
-          </div>
-        </div>
-      </div>
     </div>
 
-    <!-- NEW ORDER TAB -->
-    <div id="newOrderTab" class="tab-panel hidden">
+    <!-- 4. SHOP SETTINGS TAB (Visible to Tailor & Admin — Logo, Shop Name, Phone) -->
+    <div id="settingsTab" class="tab-panel hidden">
       <div class="card">
-        <h2 class="card-title">Create New Order</h2>
-        <div id="orderFormAlert" class="alert hidden"></div>
-        <form id="newOrderForm">
-          <div class="grid-2">
-            <div class="form-group">
-              <label for="custName">Customer Name *</label>
-              <input type="text" id="custName" required placeholder="e.g. Kamran Ahmed" />
-            </div>
-            <div class="form-group">
-              <label for="custPhone">Customer Phone</label>
-              <input type="text" id="custPhone" placeholder="03xx-xxxxxxx" />
-            </div>
+        <h2 class="card-title">Shop Branding & Profile Settings</h2>
+        <div class="form-group">
+          <label for="shopLogoInput">Shop Logo (Upload from Mobile / PC)</label>
+          <input type="file" id="shopLogoInput" accept="image/*" />
+          <div id="shopLogoPreviewWrap" class="preview-thumb-wrap hidden">
+            <img id="shopLogoPreview" class="preview-thumb" alt="Shop Logo Preview" />
+            <button type="button" class="btn btn-sm btn-danger" id="removeShopLogoBtn">Remove Logo</button>
           </div>
-
-          <div class="grid-3">
-            <div class="form-group">
-              <label for="outfitType">Outfit Type</label>
-              <select id="outfitType">
-                <option value="Shalwar Kameez">Shalwar Kameez</option>
-                <option value="Kurta Pajama">Kurta Pajama</option>
-                <option value="Waistcoat">Waistcoat</option>
-                <option value="Suit / Coat">Suit / Coat</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="stitchType">Stitch Type</label>
-              <select id="stitchType">
-                <option value="Sada (Plain)">Sada (Plain)</option>
-                <option value="Design / Fancy">Design / Fancy</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="buttonType">Buttons</label>
-              <select id="buttonType">
-                <option value="Customer Khud">Customer Khud</option>
-                <option value="Darzi Lagwayega">Darzi Lagwayega</option>
-              </select>
-            </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="shopNameSetting">Shop Display Name</label>
+            <input type="text" id="shopNameSetting" placeholder="Apni dukaan ka naam likhein" />
           </div>
-
-          <div class="grid-3">
-            <div class="form-group">
-              <label for="stitchRate">Stitch / Base Rate</label>
-              <input type="number" id="stitchRate" value="1500" min="0" />
-            </div>
-            <div class="form-group">
-              <label for="buttonCharge">Button Charges</label>
-              <input type="number" id="buttonCharge" value="0" min="0" />
-            </div>
-            <div class="form-group">
-              <label for="advanceAmount">Advance Payment</label>
-              <input type="number" id="advanceAmount" value="0" min="0" />
-            </div>
+          <div class="form-group">
+            <label for="shopPhoneSetting">Shop Contact Number</label>
+            <input type="text" id="shopPhoneSetting" placeholder="03xx-xxxxxxx" />
           </div>
-
-          <div class="grid-3">
-            <div class="form-group">
-              <label for="fullPaidSelect">Payment Mode</label>
-              <select id="fullPaidSelect">
-                <option value="NO">Advance / Balance</option>
-                <option value="YES">Full Payment Paid</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="orderStatus">Order Status</label>
-              <select id="orderStatus">
-                <option value="Cutting">Cutting</option>
-                <option value="Stitching">Stitching</option>
-                <option value="Ready">Ready</option>
-                <option value="Delivered">Delivered</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="deliveryDate">Delivery Date</label>
-              <input type="date" id="deliveryDate" />
-            </div>
-          </div>
-
-          <div class="card" style="background:var(--surface-2);box-shadow:none;margin-top:6px;">
-            <div class="card-title" style="font-size:14px;">Measurements (Naap)</div>
-            <div class="grid-3">
-              <div class="form-group"><label>Length (Lambai)</label><input type="text" id="mLength" placeholder="e.g. 40" /></div>
-              <div class="form-group"><label>Chest (Chaati)</label><input type="text" id="mChest" placeholder="e.g. 22" /></div>
-              <div class="form-group"><label>Waist (Kamar)</label><input type="text" id="mWaist" placeholder="e.g. 21" /></div>
-              <div class="form-group"><label>Shoulder (Teera)</label><input type="text" id="mShoulder" placeholder="e.g. 18.5" /></div>
-              <div class="form-group"><label>Sleeve (Aasteen)</label><input type="text" id="mSleeve" placeholder="e.g. 24.5" /></div>
-              <div class="form-group"><label>Collar / Ban</label><input type="text" id="mCollar" placeholder="e.g. 15.5" /></div>
-              <div class="form-group"><label>Shalwar Length</label><input type="text" id="mShalwar" placeholder="e.g. 38" /></div>
-              <div class="form-group"><label>Paincha</label><input type="text" id="mPaincha" placeholder="e.g. 8" /></div>
-              <div class="form-group"><label>Notes</label><input type="text" id="mNotes" placeholder="Pocket, cuff style..." /></div>
-            </div>
-          </div>
-
-          <div class="alert alert-info" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-            <span><strong>Calculated Total:</strong> <span id="calcTotalPreview">1500</span></span>
-            <span><strong>Balance Due:</strong> <span id="calcBalancePreview">1500</span></span>
-          </div>
-
-          <button type="submit" class="btn btn-primary" id="saveOrderBtn">Save Order & Generate Slip</button>
-        </form>
+        </div>
+        <button type="button" class="btn btn-primary" id="saveSettingsBtn">Save Shop Settings</button>
+        <div id="settingsSavedMsg" class="alert alert-success hidden" style="margin-top:12px;">Shop settings saved!</div>
       </div>
     </div>
 
-    <!-- ADMIN PANEL TAB -->
+    <!-- 5. ADMIN PANEL TAB (Admin Only) -->
     <div id="adminTab" class="tab-panel hidden">
       <div class="card">
         <h2 class="card-title">Create New Tailor User (7-Day Trial Default)</h2>
@@ -763,33 +886,26 @@
               </tr>
             </thead>
             <tbody id="usersTableBody">
-              <tr><td colspan="7" class="muted">Click Refresh Users to load from Google Sheet.</td></tr>
+              <tr><td colspan="7" class="muted">Click Refresh Users to load.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- SETTINGS TAB -->
-    <div id="settingsTab" class="tab-panel hidden">
+    <!-- 6. CLOUD SETTINGS TAB (Admin Only) -->
+    <div id="cloudTab" class="tab-panel hidden">
       <div class="card">
-        <h2 class="card-title">White-Label Shop & Cloud Configuration</h2>
-        <div class="grid-2">
-          <div class="form-group">
-            <label for="shopNameSetting">Shop Display Name</label>
-            <input type="text" id="shopNameSetting" placeholder="My Tailor Shop" />
-          </div>
-          <div class="form-group">
-            <label for="shopPhoneSetting">Shop Contact Number</label>
-            <input type="text" id="shopPhoneSetting" placeholder="03xx-xxxxxxx" />
-          </div>
-        </div>
+        <h2 class="card-title">Backend Connection Settings (Admin Only)</h2>
         <div class="form-group">
           <label for="settingsScriptUrl">Google Apps Script Web App URL</label>
           <input type="url" id="settingsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
-        <button type="button" class="btn btn-primary" id="saveSettingsBtn">Save Preferences</button>
-        <div id="settingsSavedMsg" class="alert alert-success hidden" style="margin-top:12px;">Preferences saved.</div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-primary" id="saveCloudUrlBtn">Save Backend URL</button>
+          <button type="button" class="btn" id="testCloudBtn">Test Connection</button>
+        </div>
+        <div id="cloudStatusMsg" class="muted" style="margin-top:10px;"></div>
       </div>
     </div>
   </div>
@@ -797,12 +913,12 @@
 
 <script>
 (function() {
-  const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzgu_0NcXefizzcx1HtCg_SOJ1Ih9HtN1yo-P4OXv9bhAexVpgyIgUUJ8qhbTLUqstzGQ/exec";
+  const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvMkPgCX7XuVeu96lgZEiqzfuC4pb0BcJ9ovvQmH6N6MmsTmR9XpuJd5aDL8tA2ejJbQ/exec";
   const STORAGE_KEYS = {
-    scriptUrl: "tailorpro_script_url_v1",
-    theme: "tailorpro_theme_v1",
-    session: "tailorpro_session_v1",
-    shopInfo: "tailorpro_shop_info_v1"
+    scriptUrl: "tailorpro_script_url_v2",
+    theme: "tailorpro_theme_v2",
+    session: "tailorpro_session_v2",
+    shopInfoPrefix: "tailorpro_brand_v2_"
   };
 
   let state = {
@@ -810,12 +926,80 @@
     user: null,
     orders: [],
     users: [],
-    selectedOrder: null
+    selectedOrder: null,
+    currentDesignBase64: "",
+    currentShopLogoBase64: ""
   };
+
+  function todayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function formatDisplayDate(val) {
+    if (!val) return "-";
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+    return s;
+  }
 
   function getInitials(name) {
     const parts = String(name || "TP").trim().split(/\s+/);
     return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "TP";
+  }
+
+  function getUserBrandKey() {
+    return STORAGE_KEYS.shopInfoPrefix + (state.user?.username || "guest");
+  }
+
+  function loadLocalBrand() {
+    try {
+      const raw = localStorage.getItem(getUserBrandKey());
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveLocalBrand(obj) {
+    try {
+      localStorage.setItem(getUserBrandKey(), JSON.stringify(obj));
+    } catch (e) {
+      console.warn("Local storage quota warning:", e);
+    }
+  }
+
+  function compressImageFile(file, maxSize, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSize || h > maxSize) {
+            if (w > h) {
+              h = Math.round((h * maxSize) / w);
+              w = maxSize;
+            } else {
+              w = Math.round((w * maxSize) / h);
+              h = maxSize;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
   }
 
   function applyTheme(theme) {
@@ -826,22 +1010,50 @@
   }
 
   function updateBranding() {
-    const shopName = state.user?.shopName || localStorage.getItem(STORAGE_KEYS.shopInfo + "_name") || "TailorPro Cloud";
-    const shopPhone = state.user?.shopPhone || localStorage.getItem(STORAGE_KEYS.shopInfo + "_phone") || "";
+    const savedBrand = loadLocalBrand();
+    const shopName = savedBrand.shopName || state.user?.shopName || "TailorPro";
+    const shopPhone = savedBrand.shopPhone !== undefined ? savedBrand.shopPhone : (state.user?.phone || "");
+    const logoData = savedBrand.shopLogo || "";
+    state.currentShopLogoBase64 = logoData;
+
     document.getElementById("headerTitle").textContent = shopName;
-    document.getElementById("headerLogo").textContent = getInitials(shopName);
+    const headerLogoEl = document.getElementById("headerLogo");
+    if (logoData) {
+      headerLogoEl.innerHTML = `<img src="${logoData}" alt="Logo" />`;
+    } else {
+      headerLogoEl.textContent = getInitials(shopName);
+    }
+
     document.getElementById("headerSub").textContent = state.user
-      ? `${state.user.username} (${state.user.role})${shopPhone ? " • " + shopPhone : ""}`
-      : "Multi-User Tailor & Order System";
+      ? `${shopPhone ? shopPhone : state.user.username}`
+      : "Tailor & Order Management";
+
     document.getElementById("slipShopName").textContent = shopName;
     document.getElementById("slipShopPhone").textContent = shopPhone ? `Contact: ${shopPhone}` : "Contact: -";
+
+    const slipLogoEl = document.getElementById("slipLogoImg");
+    if (logoData) {
+      slipLogoEl.src = logoData;
+      slipLogoEl.classList.remove("hidden");
+    } else {
+      slipLogoEl.src = "";
+      slipLogoEl.classList.add("hidden");
+    }
+
+    const previewWrap = document.getElementById("shopLogoPreviewWrap");
+    const previewImg = document.getElementById("shopLogoPreview");
+    if (logoData) {
+      previewImg.src = logoData;
+      previewWrap.classList.remove("hidden");
+    } else {
+      previewImg.src = "";
+      previewWrap.classList.add("hidden");
+    }
   }
 
   async function apiCall(action, bodyData = {}) {
     const url = (state.scriptUrl || "").trim();
-    if (!url) {
-      throw new Error("Google Apps Script URL is not set.");
-    }
+    if (!url) throw new Error("Backend connection URL is missing.");
     const payload = Object.assign({ action }, bodyData);
     const res = await fetch(url, {
       method: "POST",
@@ -852,7 +1064,7 @@
     try {
       return JSON.parse(text);
     } catch {
-      throw new Error("Invalid response from Apps Script.");
+      throw new Error("Invalid response from server.");
     }
   }
 
@@ -861,38 +1073,35 @@
     const status = String(user.trialStatus || "active").toLowerCase().trim();
     if (status === "locked" || status === "expired" || status === "inactive") return true;
     if (user.trialEndDate) {
-      const end = new Date(user.trialEndDate + "T23:59:59");
-      if (!isNaN(end.getTime()) && Date.now() > end.getTime()) {
-        return true;
-      }
+      const end = new Date(formatDisplayDate(user.trialEndDate) + "T23:59:59");
+      if (!isNaN(end.getTime()) && Date.now() > end.getTime()) return true;
     }
     return false;
   }
 
-  function renderTrialBanner() {
-    const banner = document.getElementById("trialBanner");
+  function checkTrialStatus() {
+    const lockAlert = document.getElementById("trialLockAlert");
     if (!state.user) {
-      banner.classList.add("hidden");
-      return;
-    }
-    if (String(state.user.role).toLowerCase() === "admin") {
-      banner.className = "alert alert-info";
-      banner.textContent = "Admin Mode: Aap naye darzi users bana sakte hain aur kisi bhi account ka 7-day trial Active ya Locked kar sakte hain.";
-      banner.classList.remove("hidden");
+      lockAlert.classList.add("hidden");
       return;
     }
     if (isTrialBlocked(state.user)) {
-      banner.className = "alert alert-danger";
-      banner.textContent = "Aapka trial period mukammal ho gaya hai ya account lock kar diya gaya hai. Naye orders save karne aur system dobara chalane ke liye Admin se rabta karein.";
-      banner.classList.remove("hidden");
+      lockAlert.textContent = "Aapka trial period mukammal ho gaya hai ya account lock hai. Naye orders save karne ke liye rabta karein.";
+      lockAlert.classList.remove("hidden");
       document.getElementById("saveOrderBtn").disabled = true;
     } else {
-      banner.className = "alert alert-success";
-      const endText = state.user.trialEndDate ? ` (Trial valid till: ${state.user.trialEndDate})` : " (7-Day Trial Active)";
-      banner.textContent = `Account Active${endText}.`;
-      banner.classList.remove("hidden");
+      lockAlert.classList.add("hidden");
       document.getElementById("saveOrderBtn").disabled = false;
     }
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === tabId);
+    });
+    document.querySelectorAll(".tab-panel").forEach((p) => {
+      p.classList.toggle("hidden", p.id !== tabId);
+    });
   }
 
   function renderOrders() {
@@ -902,7 +1111,8 @@
       return (
         String(o.customerName || "").toLowerCase().includes(q) ||
         String(o.customerPhone || "").toLowerCase().includes(q) ||
-        String(o.orderId || "").toLowerCase().includes(q)
+        String(o.orderId || "").toLowerCase().includes(q) ||
+        String(o.outfitType || "").toLowerCase().includes(q)
       );
     });
 
@@ -922,7 +1132,7 @@
 
     const tbody = document.getElementById("ordersTableBody");
     if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="9" class="muted">No matching orders found.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" class="muted">No matching orders found.</td></tr>`;
       return;
     }
 
@@ -932,29 +1142,136 @@
       .map((o, idx) => {
         const safeId = o.orderId || `ORD-${idx + 1}`;
         const realIndex = state.orders.indexOf(o);
-        const statusBadge =
-          String(o.fullPaid).toUpperCase() === "YES" || Number(o.balanceAmount || 0) <= 0
-            ? `<span class="badge badge-active">Paid</span>`
-            : `<span class="badge badge-warn">${o.status || "Pending"}</span>`;
+        const isPaid = String(o.fullPaid).toUpperCase() === "YES" || Number(o.balanceAmount || 0) <= 0;
+        const statusBadge = isPaid
+          ? `<span class="badge badge-active">Paid • ${escapeHtml(o.status || "Ready")}</span>`
+          : `<span class="badge badge-warn">${escapeHtml(o.status || "Cutting")}</span>`;
+        const oDate = formatDisplayDate(o.orderDate || o.createdAt);
+        const dDate = formatDisplayDate(o.deliveryDate);
         return `
           <tr>
             <td><strong>${escapeHtml(safeId)}</strong></td>
             <td>${escapeHtml(o.customerName || "-")}</td>
             <td>${escapeHtml(o.customerPhone || "-")}</td>
             <td>${escapeHtml(o.outfitType || "")} • ${escapeHtml(o.stitchType || "")}</td>
+            <td>${escapeHtml(oDate)}</td>
+            <td>${escapeHtml(dDate)}</td>
             <td>${Number(o.totalAmount || 0).toLocaleString()}</td>
             <td>${Number(o.balanceAmount || 0).toLocaleString()}</td>
             <td>${statusBadge}</td>
-            <td>${escapeHtml(o.deliveryDate || "-")}</td>
-            <td><button type="button" class="btn btn-sm view-slip-btn" data-index="${realIndex}">View Slip</button></td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn btn-sm btn-warning edit-order-btn" data-index="${realIndex}">Edit</button>
+                <button type="button" class="btn btn-sm btn-primary view-slip-btn" data-index="${realIndex}">View Slip</button>
+              </div>
+            </td>
           </tr>
         `;
       })
       .join("");
 
-    tbody.querySelectorAll(".view-slip-btn").forEach((b) => {
-      b.addEventListener("click", () => openSlipByIndex(Number(b.dataset.index)));
+    tbody.querySelectorAll(".edit-order-btn").forEach((b) => {
+      b.addEventListener("click", () => startEditOrder(Number(b.dataset.index)));
     });
+
+    tbody.querySelectorAll(".view-slip-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        openSlipByIndex(Number(b.dataset.index));
+        switchTab("slipTab");
+      });
+    });
+  }
+
+  function startEditOrder(index) {
+    const order = state.orders[index];
+    if (!order) return;
+
+    document.getElementById("editingOrderId").value = order.orderId || "";
+    document.getElementById("orderFormHeading").textContent = `Edit Order (${order.orderId})`;
+    document.getElementById("saveOrderBtn").textContent = "Update Order & Generate Slip";
+    document.getElementById("cancelEditBtn").classList.remove("hidden");
+
+    document.getElementById("custName").value = order.customerName || "";
+    document.getElementById("custPhone").value = order.customerPhone || "";
+
+    const outfitSelect = document.getElementById("outfitType");
+    const customOutfitInput = document.getElementById("customOutfitInput");
+    const standardOptions = ["Shalwar Kameez", "Kurta Pajama", "Waistcoat", "Suit / Coat"];
+    if (standardOptions.includes(order.outfitType)) {
+      outfitSelect.value = order.outfitType;
+      customOutfitInput.classList.add("hidden");
+      customOutfitInput.value = "";
+    } else if (order.outfitType) {
+      outfitSelect.value = "__CUSTOM__";
+      customOutfitInput.classList.remove("hidden");
+      customOutfitInput.value = order.outfitType;
+    }
+
+    document.getElementById("stitchType").value = order.stitchType || "Sada (Plain)";
+    document.getElementById("buttonType").value = order.buttonType || "Customer Khud";
+
+    const btnCharge = Number(order.buttonCharge || 0);
+    const totalAmt = Number(order.totalAmount || 0);
+    const baseRate = Math.max(0, totalAmt - btnCharge);
+    document.getElementById("stitchRate").value = baseRate || "";
+    document.getElementById("buttonCharge").value = btnCharge || "";
+    document.getElementById("advanceAmount").value = Number(order.advanceAmount || 0) || "";
+    document.getElementById("fullPaidSelect").value = String(order.fullPaid).toUpperCase() === "YES" ? "YES" : "NO";
+    document.getElementById("orderStatus").value = order.status || "Cutting";
+    document.getElementById("orderDate").value = formatDisplayDate(order.orderDate || order.createdAt) !== "-"
+      ? formatDisplayDate(order.orderDate || order.createdAt)
+      : todayStr();
+    document.getElementById("deliveryDate").value = formatDisplayDate(order.deliveryDate) !== "-"
+      ? formatDisplayDate(order.deliveryDate)
+      : "";
+
+    let measObj = {};
+    try {
+      measObj = typeof order.measurementsJson === "string"
+        ? JSON.parse(order.measurementsJson)
+        : (order.measurements || order.measurementsJson || {});
+    } catch {
+      measObj = {};
+    }
+    document.getElementById("mLength").value = measObj.Length || "";
+    document.getElementById("mChest").value = measObj.Chest || "";
+    document.getElementById("mWaist").value = measObj.Waist || "";
+    document.getElementById("mShoulder").value = measObj.Shoulder || "";
+    document.getElementById("mSleeve").value = measObj.Sleeve || "";
+    document.getElementById("mCollar").value = measObj.Collar || "";
+    document.getElementById("mShalwar").value = measObj.Shalwar || "";
+    document.getElementById("mPaincha").value = measObj.Paincha || "";
+    document.getElementById("mNotes").value = measObj.Notes || "";
+
+    const imgData = order.referenceImage || measObj._referenceImage || "";
+    state.currentDesignBase64 = imgData;
+    const prevWrap = document.getElementById("designImagePreviewWrap");
+    const prevImg = document.getElementById("designImagePreview");
+    if (imgData) {
+      prevImg.src = imgData;
+      prevWrap.classList.remove("hidden");
+    } else {
+      prevImg.src = "";
+      prevWrap.classList.add("hidden");
+    }
+
+    recalculateOrderTotals();
+    switchTab("newOrderTab");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetOrderFormState() {
+    document.getElementById("newOrderForm").reset();
+    document.getElementById("editingOrderId").value = "";
+    document.getElementById("orderFormHeading").textContent = "Create New Order";
+    document.getElementById("saveOrderBtn").textContent = "Save Order & Generate Slip";
+    document.getElementById("cancelEditBtn").classList.add("hidden");
+    document.getElementById("customOutfitInput").classList.add("hidden");
+    document.getElementById("orderDate").value = todayStr();
+    state.currentDesignBase64 = "";
+    document.getElementById("designImagePreviewWrap").classList.add("hidden");
+    document.getElementById("designImagePreview").src = "";
+    recalculateOrderTotals();
   }
 
   function openSlipByIndex(index) {
@@ -962,14 +1279,19 @@
     if (!order) return;
     state.selectedOrder = order;
 
+    const oDate = formatDisplayDate(order.orderDate || order.createdAt);
+    const dDate = formatDisplayDate(order.deliveryDate);
+    const isFullPaid = String(order.fullPaid).toUpperCase() === "YES" || Number(order.balanceAmount || 0) <= 0;
+
     document.getElementById("slipOrderId").textContent = order.orderId || "ORD";
-    document.getElementById("slipDate").textContent = `Date: ${String(order.createdAt || "").slice(0, 10) || "-"}`;
+    document.getElementById("slipOrderDate").textContent = `Order Date: ${oDate}`;
+    document.getElementById("slipDeliveryDate").textContent = `Delivery: ${dDate}`;
     document.getElementById("slipCustomer").textContent = order.customerName || "-";
     document.getElementById("slipPhone").textContent = order.customerPhone || "-";
     document.getElementById("slipOutfit").textContent = order.outfitType || "-";
     document.getElementById("slipStitchBtn").textContent = `${order.stitchType || "-"} / ${order.buttonType || "-"}`;
     document.getElementById("slipStatus").textContent = order.status || "-";
-    document.getElementById("slipDelivery").textContent = order.deliveryDate || "-";
+    document.getElementById("slipPaymentMode").textContent = isFullPaid ? "Full Paid" : "Advance / Balance";
     document.getElementById("slipTotal").textContent = Number(order.totalAmount || 0).toLocaleString();
     document.getElementById("slipAdvance").textContent = Number(order.advanceAmount || 0).toLocaleString();
     document.getElementById("slipBalance").textContent = Number(order.balanceAmount || 0).toLocaleString();
@@ -982,12 +1304,24 @@
     } catch {
       measObj = {};
     }
-    const entries = Object.entries(measObj).filter(([, v]) => String(v || "").trim() !== "");
-    document.getElementById("slipMeasurements").textContent = entries.length
-      ? entries.map(([k, v]) => `${k}: ${v}`).join(" | ")
+
+    const entries = Object.entries(measObj).filter(
+      ([k, v]) => !k.startsWith("_") && String(v || "").trim() !== ""
+    );
+    document.getElementById("slipMeasurements").innerHTML = entries.length
+      ? entries.map(([k, v]) => `<strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}`).join(" &nbsp;|&nbsp; ")
       : "Standard / Not specified";
 
-    document.getElementById("slipCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const refImg = order.referenceImage || measObj._referenceImage || "";
+    const slipDesignBox = document.getElementById("slipDesignBox");
+    const slipDesignImg = document.getElementById("slipDesignImg");
+    if (refImg) {
+      slipDesignImg.src = refImg;
+      slipDesignBox.classList.remove("hidden");
+    } else {
+      slipDesignImg.src = "";
+      slipDesignBox.classList.add("hidden");
+    }
   }
 
   function escapeHtml(str) {
@@ -1018,12 +1352,12 @@
       if (data.ok && Array.isArray(data.orders)) {
         state.orders = data.orders;
         renderOrders();
-        if (state.orders.length > 0) {
+        if (state.orders.length > 0 && !state.selectedOrder) {
           openSlipByIndex(state.orders.length - 1);
         }
       }
     } catch (err) {
-      console.warn("Cloud order fetch fallback:", err.message);
+      console.warn("Order fetch warning:", err.message);
     }
   }
 
@@ -1055,7 +1389,7 @@
             <td>${escapeHtml(u.role || "tailor")}</td>
             <td>${escapeHtml(u.shopName || "-")}</td>
             <td>${escapeHtml(u.phone || "-")}</td>
-            <td>${escapeHtml(u.trialEndDate || "-")}</td>
+            <td>${escapeHtml(formatDisplayDate(u.trialEndDate))}</td>
             <td><span class="badge ${isLocked ? "badge-locked" : "badge-active"}">${isLocked ? "Locked" : "Active"}</span></td>
             <td>
               <button type="button" class="btn btn-sm toggle-trial-btn ${isLocked ? "btn-success" : "btn-danger"}" data-username="${escapeHtml(u.username)}" data-next="${nextStatus}">
@@ -1102,13 +1436,17 @@
 
     const isAdmin = String(user.role || "").toLowerCase() === "admin";
     document.getElementById("tabBtnAdmin").classList.toggle("hidden", !isAdmin);
+    document.getElementById("tabBtnCloud").classList.toggle("hidden", !isAdmin);
 
-    document.getElementById("shopNameSetting").value = user.shopName || "";
-    document.getElementById("shopPhoneSetting").value = user.phone || "";
+    const savedBrand = loadLocalBrand();
+    document.getElementById("shopNameSetting").value = savedBrand.shopName || user.shopName || "";
+    document.getElementById("shopPhoneSetting").value = savedBrand.shopPhone !== undefined ? savedBrand.shopPhone : (user.phone || "");
     document.getElementById("settingsScriptUrl").value = state.scriptUrl;
+    document.getElementById("orderDate").value = todayStr();
 
     updateBranding();
-    renderTrialBanner();
+    checkTrialStatus();
+    switchTab("newOrderTab");
     loadOrdersFromCloud();
     if (isAdmin) {
       loadUsersFromCloud();
@@ -1118,61 +1456,235 @@
   function logout() {
     state.user = null;
     state.orders = [];
+    state.selectedOrder = null;
     localStorage.removeItem(STORAGE_KEYS.session);
     document.getElementById("mainAppView").classList.add("hidden");
     document.getElementById("logoutBtn").classList.add("hidden");
     document.getElementById("loginView").classList.remove("hidden");
-    updateBranding();
+    document.getElementById("headerTitle").textContent = "TailorPro";
+    document.getElementById("headerLogo").textContent = "TP";
+    document.getElementById("headerSub").textContent = "Tailor & Order Management";
   }
 
-  function downloadSlipAsPng() {
-    const slip = document.getElementById("slipPreviewBox");
-    const rect = slip.getBoundingClientRect();
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const words = String(text || "").split(/\s+/);
+    const lines = [];
+    let current = "";
+    words.forEach((word) => {
+      const test = current ? current + " " + word : word;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    });
+    if (current) lines.push(current);
+    return lines.length ? lines : ["-"];
+  }
+
+  function loadImageElement(src) {
+    return new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  async function downloadSlipAsPng() {
+    const width = 760;
+    const pad = 32;
+    const contentWidth = width - pad * 2;
     const scale = 2;
+
+    const shopName = document.getElementById("slipShopName").textContent || "TailorPro";
+    const shopPhone = document.getElementById("slipShopPhone").textContent || "";
+    const orderId = document.getElementById("slipOrderId").textContent || "ORD-000";
+    const orderDateText = document.getElementById("slipOrderDate").textContent || "";
+    const deliveryText = document.getElementById("slipDeliveryDate").textContent || "";
+    const customer = document.getElementById("slipCustomer").textContent || "-";
+    const phone = document.getElementById("slipPhone").textContent || "-";
+    const outfit = document.getElementById("slipOutfit").textContent || "-";
+    const stitchBtn = document.getElementById("slipStitchBtn").textContent || "-";
+    const status = document.getElementById("slipStatus").textContent || "-";
+    const payMode = document.getElementById("slipPaymentMode").textContent || "-";
+    const total = document.getElementById("slipTotal").textContent || "0";
+    const advance = document.getElementById("slipAdvance").textContent || "0";
+    const balance = document.getElementById("slipBalance").textContent || "0";
+
+    const measPlain = document.getElementById("slipMeasurements").textContent.replace(/\s+/g, " ").trim();
+    const refImgSrc = state.selectedOrder?.referenceImage || "";
+    const logoSrc = state.currentShopLogoBase64 || "";
+
+    const [logoImg, refImg] = await Promise.all([
+      loadImageElement(logoSrc),
+      loadImageElement(refImgSrc)
+    ]);
+
+    const measureCanvas = document.createElement("canvas");
+    const mCtx = measureCanvas.getContext("2d");
+    mCtx.font = "22px Arial, sans-serif";
+    const measLines = wrapCanvasText(mCtx, measPlain, contentWidth - 28);
+
+    const headerHeight = 115;
+    const detailsHeight = 225;
+    const measBoxHeight = 62 + measLines.length * 30;
+    const refBoxHeight = refImg ? 210 : 0;
+    const totalBarHeight = 80;
+    const height = pad + headerHeight + detailsHeight + measBoxHeight + refBoxHeight + totalBarHeight + pad;
+
     const canvas = document.createElement("canvas");
-    canvas.width = Math.max(400, Math.round(rect.width * scale));
-    canvas.height = Math.max(300, Math.round(rect.height * scale));
+    canvas.width = width * scale;
+    canvas.height = height * scale;
     const ctx = canvas.getContext("2d");
     ctx.scale(scale, scale);
 
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, rect.width, rect.height);
+    ctx.fillRect(0, 0, width, height);
 
     ctx.strokeStyle = "#111827";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(4, 4, rect.width - 8, rect.height - 8);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(10, 10, width - 20, height - 20);
 
-    const lines = [
-      document.getElementById("slipShopName").textContent,
-      document.getElementById("slipShopPhone").textContent,
-      `${document.getElementById("slipOrderId").textContent} | ${document.getElementById("slipDate").textContent}`,
-      `Customer: ${document.getElementById("slipCustomer").textContent} (${document.getElementById("slipPhone").textContent})`,
-      `Outfit: ${document.getElementById("slipOutfit").textContent} | ${document.getElementById("slipStitchBtn").textContent}`,
-      `Status: ${document.getElementById("slipStatus").textContent} | Delivery: ${document.getElementById("slipDelivery").textContent}`,
-      `Measurements: ${document.getElementById("slipMeasurements").textContent}`,
-      `Total: ${document.getElementById("slipTotal").textContent} | Advance: ${document.getElementById("slipAdvance").textContent} | Balance: ${document.getElementById("slipBalance").textContent}`
+    let y = pad;
+
+    // Header
+    let textStartX = pad;
+    if (logoImg) {
+      ctx.drawImage(logoImg, pad, y, 72, 72);
+      textStartX = pad + 88;
+    }
+    ctx.fillStyle = "#111827";
+    ctx.font = "bold 28px Arial, sans-serif";
+    ctx.fillText(shopName, textStartX, y + 30);
+
+    ctx.fillStyle = "#4b5563";
+    ctx.font = "20px Arial, sans-serif";
+    ctx.fillText(shopPhone, textStartX, y + 60);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#111827";
+    ctx.font = "bold 24px Arial, sans-serif";
+    ctx.fillText(orderId, width - pad, y + 26);
+    ctx.fillStyle = "#374151";
+    ctx.font = "18px Arial, sans-serif";
+    ctx.fillText(orderDateText, width - pad, y + 52);
+    ctx.fillText(deliveryText, width - pad, y + 76);
+    ctx.textAlign = "left";
+
+    y += 96;
+    ctx.strokeStyle = "#6b7280";
+    ctx.setLineDash([8, 6]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad, y);
+    ctx.lineTo(width - pad, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    y += 24;
+
+    // 2-Column Detail Boxes
+    const colW = (contentWidth - 14) / 2;
+    const boxH = 58;
+    const detailItems = [
+      ["Customer", customer],
+      ["Phone", phone],
+      ["Outfit", outfit],
+      ["Stitch / Buttons", stitchBtn],
+      ["Status", status],
+      ["Payment", payMode]
     ];
 
-    ctx.fillStyle = "#111827";
-    ctx.font = "bold 15px Arial, sans-serif";
-    let y = 30;
-    lines.forEach((line, i) => {
-      if (i === 1) ctx.font = "12px Arial, sans-serif";
-      if (i === 2) ctx.font = "bold 12px Arial, sans-serif";
-      if (i === 3) ctx.font = "13px Arial, sans-serif";
-      if (i === lines.length - 1) ctx.font = "bold 13px Arial, sans-serif";
-      ctx.fillText(line.slice(0, 68), 18, y);
-      y += 28;
+    detailItems.forEach((item, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const bx = pad + col * (colW + 14);
+      const by = y + row * (boxH + 12);
+
+      ctx.fillStyle = "#f9fafb";
+      ctx.fillRect(bx, by, colW, boxH);
+      ctx.strokeStyle = "#d1d5db";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(bx, by, colW, boxH);
+
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "bold 16px Arial, sans-serif";
+      ctx.fillText(item[0].toUpperCase(), bx + 12, by + 22);
+
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 20px Arial, sans-serif";
+      ctx.fillText(String(item[1]).slice(0, 28), bx + 12, by + 46);
     });
 
+    y += 3 * (boxH + 12) + 8;
+
+    // Measurements Box
+    ctx.fillStyle = "#f9fafb";
+    ctx.fillRect(pad, y, contentWidth, measBoxHeight - 14);
+    ctx.strokeStyle = "#d1d5db";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(pad, y, contentWidth, measBoxHeight - 14);
+
+    ctx.fillStyle = "#111827";
+    ctx.font = "bold 19px Arial, sans-serif";
+    ctx.fillText("Measurements (Naap):", pad + 14, y + 28);
+
+    ctx.fillStyle = "#1f2937";
+    ctx.font = "21px Arial, sans-serif";
+    measLines.forEach((line, i) => {
+      ctx.fillText(line, pad + 14, y + 58 + i * 30);
+    });
+
+    y += measBoxHeight;
+
+    // Optional Reference Design Image
+    if (refImg) {
+      ctx.fillStyle = "#f9fafb";
+      ctx.fillRect(pad, y, contentWidth, 195);
+      ctx.strokeStyle = "#d1d5db";
+      ctx.strokeRect(pad, y, contentWidth, 195);
+
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 18px Arial, sans-serif";
+      ctx.fillText("Model / Design Reference:", pad + 14, y + 26);
+
+      const maxImgW = 150;
+      const maxImgH = 145;
+      const ratio = Math.min(maxImgW / refImg.width, maxImgH / refImg.height);
+      const dw = refImg.width * ratio;
+      const dh = refImg.height * ratio;
+      ctx.drawImage(refImg, pad + 14, y + 36, dw, dh);
+      y += 210;
+    }
+
+    // Totals Bar
+    ctx.strokeStyle = "#111827";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(pad, y + 8);
+    ctx.lineTo(width - pad, y + 8);
+    ctx.stroke();
+
+    ctx.fillStyle = "#111827";
+    ctx.font = "bold 24px Arial, sans-serif";
+    ctx.fillText(`Total: ${total}`, pad, y + 44);
+    ctx.textAlign = "center";
+    ctx.fillText(`Advance: ${advance}`, width / 2, y + 44);
+    ctx.textAlign = "right";
+    ctx.fillText(`Balance: ${balance}`, width - pad, y + 44);
+    ctx.textAlign = "left";
+
     const link = document.createElement("a");
-    link.download = `${document.getElementById("slipOrderId").textContent || "slip"}.png`;
+    link.download = `${orderId}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
   }
 
   function downloadSlipAsPdf() {
-    const printWin = window.open("", "_blank", "width=600,height=750");
+    const printWin = window.open("", "_blank", "width=650,height=800");
     if (!printWin) return;
     const slipHtml = document.getElementById("slipPreviewBox").outerHTML;
     const doc = printWin.document;
@@ -1180,12 +1692,16 @@
     doc.write(
       "<!DOCTYPE html><html><head><title>Order Slip</title>" +
       "<style>body{font-family:Arial,sans-serif;padding:20px;background:#fff;color:#111}" +
-      ".slip-sheet{border:2px solid #111;border-radius:10px;padding:18px;max-width:520px;margin:0 auto}" +
-      ".slip-header{display:flex;justify-content:space-between;border-bottom:2px dashed #444;padding-bottom:10px;margin-bottom:12px}" +
+      ".slip-sheet{border:2px solid #111;border-radius:10px;padding:18px;max-width:540px;margin:0 auto}" +
+      ".slip-header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #444;padding-bottom:10px;margin-bottom:12px}" +
+      ".slip-brand{display:flex;align-items:center;gap:10px}" +
+      ".slip-logo-img{width:44px;height:44px;border-radius:8px;object-fit:cover}" +
       ".slip-shop{font-size:18px;font-weight:800;margin:0}.slip-meta{font-size:12px;color:#444}" +
       ".slip-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:12px}" +
       ".slip-box{background:#f9fafb;border:1px solid #ddd;border-radius:6px;padding:8px}" +
+      ".slip-ref-img{max-width:140px;max-height:140px;border-radius:6px;margin-top:6px;display:block}" +
       ".slip-total-bar{display:flex;justify-content:space-between;font-weight:800;border-top:2px solid #111;padding-top:10px}" +
+      ".hidden{display:none!important}" +
       "</style></head><body>" +
       slipHtml +
       "</body></html>"
@@ -1197,30 +1713,13 @@
     }, 150);
   }
 
+  // Event Listeners
   document.getElementById("themeToggleBtn").addEventListener("click", () => {
     const next = document.body.classList.contains("dark") ? "light" : "dark";
     applyTheme(next);
   });
 
   document.getElementById("logoutBtn").addEventListener("click", logout);
-
-  document.getElementById("saveScriptUrlBtn").addEventListener("click", () => {
-    const val = document.getElementById("scriptUrlInput").value.trim();
-    state.scriptUrl = val || DEFAULT_SCRIPT_URL;
-    localStorage.setItem(STORAGE_KEYS.scriptUrl, state.scriptUrl);
-    document.getElementById("cloudPingMsg").textContent = "Cloud URL saved.";
-  });
-
-  document.getElementById("pingCloudBtn").addEventListener("click", async () => {
-    const msgEl = document.getElementById("cloudPingMsg");
-    msgEl.textContent = "Testing connection...";
-    try {
-      const res = await apiCall("ping");
-      msgEl.textContent = res.ok ? "Connected to Google Apps Script successfully." : (res.error || "Failed.");
-    } catch (err) {
-      msgEl.textContent = "Connection failed: " + err.message;
-    }
-  });
 
   document.getElementById("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1236,7 +1735,7 @@
       if (res.ok && res.user) {
         enterSession(res.user);
       } else {
-        showAlert("loginAlert", "error", res.error || "Invalid credentials.");
+        showAlert("loginAlert", "error", res.error || "Invalid username or password.");
       }
     } catch (err) {
       showAlert("loginAlert", "error", "Login error: " + err.message);
@@ -1248,11 +1747,58 @@
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
-      btn.classList.add("active");
-      document.getElementById(btn.dataset.tab).classList.remove("hidden");
+      switchTab(btn.dataset.tab);
     });
+  });
+
+  document.getElementById("outfitType").addEventListener("change", (e) => {
+    const customInput = document.getElementById("customOutfitInput");
+    if (e.target.value === "__CUSTOM__") {
+      customInput.classList.remove("hidden");
+      customInput.focus();
+    } else {
+      customInput.classList.add("hidden");
+    }
+  });
+
+  document.getElementById("designImageInput").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImageFile(file, 360, 0.72);
+      state.currentDesignBase64 = compressed;
+      document.getElementById("designImagePreview").src = compressed;
+      document.getElementById("designImagePreviewWrap").classList.remove("hidden");
+    } catch {
+      showAlert("orderFormAlert", "error", "Could not load selected image.");
+    }
+  });
+
+  document.getElementById("removeDesignImageBtn").addEventListener("click", () => {
+    state.currentDesignBase64 = "";
+    document.getElementById("designImageInput").value = "";
+    document.getElementById("designImagePreview").src = "";
+    document.getElementById("designImagePreviewWrap").classList.add("hidden");
+  });
+
+  document.getElementById("shopLogoInput").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImageFile(file, 180, 0.8);
+      state.currentShopLogoBase64 = compressed;
+      document.getElementById("shopLogoPreview").src = compressed;
+      document.getElementById("shopLogoPreviewWrap").classList.remove("hidden");
+    } catch {
+      alert("Could not process logo image.");
+    }
+  });
+
+  document.getElementById("removeShopLogoBtn").addEventListener("click", () => {
+    state.currentShopLogoBase64 = "";
+    document.getElementById("shopLogoInput").value = "";
+    document.getElementById("shopLogoPreview").src = "";
+    document.getElementById("shopLogoPreviewWrap").classList.add("hidden");
   });
 
   ["stitchRate", "buttonCharge", "advanceAmount", "fullPaidSelect"].forEach((id) => {
@@ -1260,12 +1806,20 @@
     document.getElementById(id).addEventListener("change", recalculateOrderTotals);
   });
 
+  document.getElementById("cancelEditBtn").addEventListener("click", resetOrderFormState);
+
   document.getElementById("newOrderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (isTrialBlocked(state.user)) {
-      showAlert("orderFormAlert", "error", "Trial expired / account locked. Contact Admin.");
+      showAlert("orderFormAlert", "error", "Trial expired / account locked.");
       return;
     }
+
+    const outfitSel = document.getElementById("outfitType").value;
+    const finalOutfit = outfitSel === "__CUSTOM__"
+      ? (document.getElementById("customOutfitInput").value.trim() || "Custom Outfit")
+      : outfitSel;
+
     const { total, advance, balance, fullPaid } = recalculateOrderTotals();
     const measurements = {
       Length: document.getElementById("mLength").value.trim(),
@@ -1279,12 +1833,20 @@
       Notes: document.getElementById("mNotes").value.trim()
     };
 
+    if (state.currentDesignBase64) {
+      measurements._referenceImage = state.currentDesignBase64;
+    }
+
+    const editingId = document.getElementById("editingOrderId").value.trim();
+    const isEditing = Boolean(editingId);
+    const existingOrder = isEditing ? state.orders.find((o) => o.orderId === editingId) : null;
+
     const orderObj = {
       ownerUsername: state.user.username,
-      orderId: "ORD-" + String(Date.now()).slice(-6),
+      orderId: isEditing ? editingId : "ORD-" + String(Date.now()).slice(-6),
       customerName: document.getElementById("custName").value.trim(),
       customerPhone: document.getElementById("custPhone").value.trim(),
-      outfitType: document.getElementById("outfitType").value,
+      outfitType: finalOutfit,
       stitchType: document.getElementById("stitchType").value,
       buttonType: document.getElementById("buttonType").value,
       buttonCharge: Number(document.getElementById("buttonCharge").value || 0),
@@ -1293,29 +1855,38 @@
       balanceAmount: balance,
       fullPaid,
       status: document.getElementById("orderStatus").value,
+      orderDate: document.getElementById("orderDate").value || todayStr(),
       deliveryDate: document.getElementById("deliveryDate").value,
+      referenceImage: state.currentDesignBase64 || "",
       measurements,
       measurementsJson: JSON.stringify(measurements),
-      createdAt: new Date().toISOString()
+      createdAt: existingOrder?.createdAt || new Date().toISOString()
     };
 
     const saveBtn = document.getElementById("saveOrderBtn");
     saveBtn.disabled = true;
-    saveBtn.textContent = "Saving to Cloud...";
+    saveBtn.textContent = isEditing ? "Updating Order..." : "Saving Order...";
 
     try {
-      const res = await apiCall("saveOrder", { order: orderObj });
+      const res = await apiCall(isEditing ? "updateOrder" : "saveOrder", { order: orderObj });
       if (!res.ok) {
-        throw new Error(res.error || "Failed to save order in sheet.");
+        throw new Error(res.error || "Could not save order.");
       }
-      state.orders.push(orderObj);
-      renderOrders();
-      openSlipByIndex(state.orders.length - 1);
-      document.getElementById("newOrderForm").reset();
-      document.getElementById("stitchRate").value = "1500";
-      recalculateOrderTotals();
-      showAlert("orderFormAlert", "success", `Order ${orderObj.orderId} saved to Google Sheet.`);
-      document.getElementById("tabBtnOrders").click();
+
+      if (isEditing) {
+        const idx = state.orders.findIndex((o) => o.orderId === editingId);
+        if (idx !== -1) state.orders[idx] = orderObj;
+        renderOrders();
+        openSlipByIndex(idx !== -1 ? idx : state.orders.length - 1);
+      } else {
+        state.orders.push(orderObj);
+        renderOrders();
+        openSlipByIndex(state.orders.length - 1);
+      }
+
+      resetOrderFormState();
+      document.getElementById("orderFormAlert").classList.add("hidden");
+      switchTab("slipTab");
     } catch (err) {
       showAlert("orderFormAlert", "error", err.message);
     } finally {
@@ -1346,7 +1917,7 @@
     try {
       const res = await apiCall("createUser", { newUser });
       if (res.ok) {
-        showAlert("adminAlert", "success", `User "${newUser.username}" created with ${days}-day trial (ends ${trialEndDate}).`);
+        showAlert("adminAlert", "success", `User "${newUser.username}" created (${days}-day trial till ${trialEndDate}).`);
         document.getElementById("createUserForm").reset();
         document.getElementById("newUserTrialDays").value = "7";
         await loadUsersFromCloud();
@@ -1370,29 +1941,47 @@
   document.getElementById("saveSettingsBtn").addEventListener("click", () => {
     const sName = document.getElementById("shopNameSetting").value.trim();
     const sPhone = document.getElementById("shopPhoneSetting").value.trim();
-    const sUrl = document.getElementById("settingsScriptUrl").value.trim();
 
-    if (sName) localStorage.setItem(STORAGE_KEYS.shopInfo + "_name", sName);
-    localStorage.setItem(STORAGE_KEYS.shopInfo + "_phone", sPhone);
-    if (sUrl) {
-      state.scriptUrl = sUrl;
-      localStorage.setItem(STORAGE_KEYS.scriptUrl, sUrl);
-      document.getElementById("scriptUrlInput").value = sUrl;
-    }
+    saveLocalBrand({
+      shopName: sName || state.user?.shopName || "TailorPro",
+      shopPhone: sPhone,
+      shopLogo: state.currentShopLogoBase64 || ""
+    });
+
     if (state.user) {
       if (sName) state.user.shopName = sName;
       state.user.phone = sPhone;
       localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(state.user));
     }
+
     updateBranding();
     document.getElementById("settingsSavedMsg").classList.remove("hidden");
     setTimeout(() => document.getElementById("settingsSavedMsg").classList.add("hidden"), 2500);
   });
 
+  // Admin-only Cloud Settings handlers
+  document.getElementById("saveCloudUrlBtn").addEventListener("click", () => {
+    const val = document.getElementById("settingsScriptUrl").value.trim();
+    state.scriptUrl = val || DEFAULT_SCRIPT_URL;
+    localStorage.setItem(STORAGE_KEYS.scriptUrl, state.scriptUrl);
+    document.getElementById("cloudStatusMsg").textContent = "Backend URL saved.";
+  });
+
+  document.getElementById("testCloudBtn").addEventListener("click", async () => {
+    const msg = document.getElementById("cloudStatusMsg");
+    msg.textContent = "Testing connection...";
+    try {
+      const res = await apiCall("ping");
+      msg.textContent = res.ok ? "Connected successfully." : (res.error || "Failed.");
+    } catch (err) {
+      msg.textContent = "Failed: " + err.message;
+    }
+  });
+
+  // Initialize
   applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || "light");
-  document.getElementById("scriptUrlInput").value = state.scriptUrl;
+  document.getElementById("orderDate").value = todayStr();
   recalculateOrderTotals();
-  updateBranding();
 
   const savedSession = localStorage.getItem(STORAGE_KEYS.session);
   if (savedSession) {
